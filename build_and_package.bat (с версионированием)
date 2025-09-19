@@ -1,0 +1,59 @@
+@echo off
+setlocal
+
+echo 🔍 Проверка наличия Python...
+
+where python >nul 2>nul
+if errorlevel 1 (
+    echo ❌ Python не найден.
+    echo Пожалуйста, установите Python с сайта: https://www.python.org/downloads/
+    pause
+    exit /b
+)
+
+echo ✅ Python найден.
+
+echo 🔧 Установка зависимостей...
+pip install pyinstaller gtts googletrans pandas openpyxl
+
+echo 🛠 Сборка interface.exe...
+pyinstaller --onefile --windowed interface.py
+
+echo 📦 Подготовка архива с меткой времени...
+
+REM Метка времени
+set timestamp=%DATE:~6,4%-%DATE:~3,2%-%DATE:~0,2%_%TIME:~0,2%%TIME:~3,2%
+set timestamp=%timestamp: =0%
+set zipname=Workout_%timestamp%.zip
+
+REM Создание временной структуры
+mkdir temp_package
+xcopy config.json temp_package\ /Y
+xcopy workout.py temp_package\ /Y
+xcopy README.md temp_package\ /Y
+xcopy dist\interface.exe temp_package\ /Y
+xcopy input temp_package\input\ /E /Y
+xcopy output temp_package\output\ /E /Y
+xcopy logs temp_package\logs\ /E /Y
+xcopy status.txt temp_package\ /Y
+
+REM Создание version.txt
+echo Workout сборка: %DATE% %TIME% > version.txt
+echo Собрано пользователем: Александр >> version.txt
+echo Python: %PYTHON_VERSION% >> version.txt
+echo Зависимости: gtts, googletrans, pandas, openpyxl >> version.txt
+xcopy version.txt temp_package\ /Y
+del version.txt
+
+REM Упаковка
+powershell Compress-Archive -Path temp_package\* -DestinationPath %zipname%
+
+REM Очистка
+rmdir /S /Q temp_package
+
+echo ✅ Готово! Архив создан: %zipname%
+
+REM Открытие папки с архивом
+explorer .
+
+pause

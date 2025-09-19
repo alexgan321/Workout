@@ -1,0 +1,9 @@
+{
+  "input_excel": "input/words.xlsx",
+  "output_folder": "output/mp3",
+  "log_file": "logs/workout.log",
+  "status_file": "status.txt",
+  "source_lang": "en",
+  "target_lang": "ru",
+  "filename_template": "{index:03}_{word}_{translation}.mp3"
+}
